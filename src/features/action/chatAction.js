@@ -6,7 +6,7 @@ export const getOrCreateChat = createAsyncThunk(
   async (productId, { rejectWithValue }) => {
     try {
       // ✅ Absolute URL use karo like other actions
-      const response = await fetch(`http://localhost:5000/api/chat/product/${productId}`, {
+      const response = await fetch(`https://olx-client-side-backend.vercel.app/api/chat/product/${productId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -33,7 +33,7 @@ export const getUserChats = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       // ✅ Absolute URL use karo
-      const response = await fetch('http://localhost:5000/api/chat/my-chats', {
+      const response = await fetch('https://olx-client-side-backend.vercel.app/api/chat/my-chats', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -60,7 +60,7 @@ export const getChatMessages = createAsyncThunk(
   async (chatId, { rejectWithValue }) => {
     try {
       // ✅ Absolute URL use karo
-      const response = await fetch(`http://localhost:5000/api/chat/messages/${chatId}`, {
+      const response = await fetch(`https://olx-client-side-backend.vercel.app/api/chat/messages/${chatId}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -87,7 +87,7 @@ export const markMessagesAsRead = createAsyncThunk(
   async (chatId, { rejectWithValue }) => {
     try {
       // ✅ Absolute URL use karo
-      const response = await fetch(`http://localhost:5000/api/chat/messages/${chatId}/read`, {
+      const response = await fetch(`https://olx-client-side-backend.vercel.app/api/chat/messages/${chatId}/read`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
