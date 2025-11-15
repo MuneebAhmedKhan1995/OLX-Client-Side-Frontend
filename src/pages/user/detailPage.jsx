@@ -1,251 +1,281 @@
 import React, { useEffect, useRef, useState } from 'react'
-
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDetailProducts } from '../../features/action/productAction';
+import { getOrCreateChat } from '../../features/action/chatAction'; // ✅ ADD THIS IMPORT
 import { handleError, handleSuccess } from '../../component/common/tosters';
 import { clearMessage } from '../../features/slices/productSlice';
 import Loader from '../../component/common/loader';
 
-
 export default function DetailPage() {
-    const [image, setImage] = useState("")
-    
-    const [number, setnumber] = useState("Show phone number")
-   const { currentUser } = useSelector((state) => state.auth)
+  const [image, setImage] = useState("")
+  const [number, setnumber] = useState("Show phone number")
+  const { currentUser } = useSelector((state) => state.auth)
 
-    const { id } = useParams();
-// console.log(id);
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-    const dispatch= useDispatch();
-    const navigate = useNavigate();
-
-useEffect(()=>{
+  useEffect(() => {
     dispatch(getDetailProducts(id))
-},[])
+  }, [id, dispatch])
 
-      const { currentProduct, message, messageType, loading } = useSelector((state) => state.product)
-    const product = currentProduct?.product
-    const user = currentProduct?.userData;
-    // console.log(product);
-      const [selectedImage, setSelectedImage] = useState(product?.images[0]);
+  const { currentProduct, message, messageType, loading } = useSelector((state) => state.product)
+  const product = currentProduct?.product
+  const user = currentProduct?.userData;
+  
+  const [selectedImage, setSelectedImage] = useState(product?.images[0]);
+  const [showQuantity, setShowQuantity] = useState(1);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const imageCount = product?.images?.length || 0;
+
+  const handleNumber = () => {
+    if (currentUser?.email) {
+      setnumber(user?.user?.phone);
+    } else {
+      navigate('/login')
+    }
+  }
+
+  // ✅ NEW FUNCTION FOR STARTING CHAT
+  // const handleStartChat = async () => {
+  //   if (!currentUser) {
+  //     navigate('/login');
+  //     return;
+  //   }
+
+  //   try {
+  //     console.log('Starting chat for product:', product?._id);
+  //     const result = await dispatch(getOrCreateChat(product?._id)).unwrap();
+      
+  //     console.log('Chat creation result:', result);
+      
+  //     if (result.status === 1) {
+  //       // Successfully chat create hone par chats page par redirect karo
+  //       navigate('/chats');
+  //     } else {
+  //       alert(result.message || 'Failed to start chat');
+  //     }
+  //   } catch (error) {
+  //     console.error('Chat creation error:', error);
+  //     alert(error?.message || 'Failed to start chat');
+  //   }
+  // };
+
+  // ✅ UPDATED CHAT FUNCTION - Better error handling
+const handleStartChat = async () => {
+  if (!currentUser) {
+    navigate('/login');
+    return;
+  }
+
+  try {
+    console.log('Starting chat for product:', product?._id);
     
-   const handleNumber=()=>{
-       if(currentUser?.email){
-    setnumber(user?.user?.phone);
-    // console.log("user", currentUser);
-}else{
-    navigate('/login')
-}
-    }
-    // const [selectedImage, setSelectedImage] = useState(product.images[0]);
-    const [showQuantity, setShowQuantity] = useState(1);
-    // const ratings = product.rating.toFixed();
-    // const imageCount = product.images.length;
-    const [currentIndex, setCurrentIndex] = useState(0);
-const imageCount = product?.images?.length || 0;
-
-// console.log("image",imageCount);
-
-
-    const handleLeft = () => {
-        setCurrentIndex((prev) =>
-            prev === 0 ? imageCount - 1 : prev - 1
-        );
-    };
-
-    const handleRight = () => {
-        setCurrentIndex((prev) =>
-            prev === imageCount - 1 ? 0 : prev + 1
-        );
+    // ✅ Check if product exists
+    if (!product?._id) {
+      alert('Product information not available');
+      return;
     }
 
-      useEffect(() => {
-        if (messageType == 1) {
-          handleSuccess(message)
-        }
-        else if (messageType == 0) {
-          handleError(message)
-        }
-        if (messageType !== null) {
-          dispatch(clearMessage()); // an action you create to reset {message, messageType}
-        }
-      }, [message, messageType, dispatch])
-    return (
-        <div className='w-screen h-full  flex flex-col items-center py-5 relative'>
-              {loading && <Loader/>}
-            <div className='w-[98%] lg:w-[90%] md:w-[95%] flex md:flex-row   '>
-                <div className='w-screen h-full  grid lg:grid-cols-[60%_1fr] md:grid-cols-[70%_1fr] items-start gap-2 py-5'>
+    const result = await dispatch(getOrCreateChat(product._id)).unwrap();
+    
+    console.log('Chat creation result:', result);
+    
+    if (result.status === 1) {
+      // Successfully chat create hone par chats page par redirect karo
+      navigate('/chats');
+    } else {
+      alert(result.message || 'Failed to start chat');
+    }
+  } catch (error) {
+    console.error('Chat creation error:', error);
+    
+    // ✅ Better error message based on error type
+    if (error?.status === 401) {
+      alert('Please login again to start chat');
+      navigate('/login');
+    } else if (error?.message?.includes('JSON')) {
+      alert('Server error. Please try again later.');
+    } else {
+      alert(error?.message || 'Failed to start chat');
+    }
+  }
+};
+  const handleLeft = () => {
+    setCurrentIndex((prev) =>
+      prev === 0 ? imageCount - 1 : prev - 1
+    );
+  };
 
-                    <div className='w-[100%]  overflow-clip  flex flex-col'>
-    <div className="w-full relative overflow-hidden rounded-2xl">
-  
-  <div
-    className="flex transition-transform duration-500 ease-in-out"
-    style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-  >
-    {product?.images?.map((image, key) => (
-      <div key={key} className="w-full flex-shrink-0">
-        <img
-          src={image.imageUrl}
-          alt=""
-          className="w-full h-[500px] object-cover cursor-pointer"
-onMouseOver={() => {
-  if (image !== image.imageUrl) setImage(image.imageUrl);
-}}
-          onMouseLeave={()=>setImage("")}
-        />
-      </div>
-    ))}
-  </div>
+  const handleRight = () => {
+    setCurrentIndex((prev) =>
+      prev === imageCount - 1 ? 0 : prev + 1
+    );
+  }
 
-  {/* Hovered Image Preview */}
-  
+  useEffect(() => {
+    if (messageType == 1) {
+      handleSuccess(message)
+    }
+    else if (messageType == 0) {
+      handleError(message)
+    }
+    if (messageType !== null) {
+      dispatch(clearMessage());
+    }
+  }, [message, messageType, dispatch])
 
-  {/* Navigation Arrows */}
-  <i
-    onClick={handleLeft}
-    className="text-2xl top-1/2 left-2 absolute bg-blue-50 p-2 rounded-full cursor-pointer fa-solid fa-angle-left"
-  ></i>
+  return (
+    <div className='w-screen min-h-screen bg-white flex flex-col items-center py-6 relative'>
+      {loading && <Loader />}
+      
+      {/* Main Content Container */}
+      <div className='w-[95%] lg:w-[90%] xl:w-[80%] flex flex-col lg:flex-row gap-6'>
+        
+        {/* Left Section - Images & Details */}
+        <div className='w-full lg:w-3/5 flex flex-col gap-6'>
+          
+          {/* Image Gallery */}
+          <div className='w-full bg-gray-50 rounded-2xl shadow-sm overflow-hidden border border-gray-200'>
+            <div className="w-full relative overflow-hidden rounded-2xl">
+              <div
+                className="flex transition-transform duration-500 ease-in-out"
+                style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+              >
+                {product?.images?.map((image, key) => (
+                  <div key={key} className="w-full flex-shrink-0">
+                    <img
+                      src={image.imageUrl}
+                      alt={`${product?.title} - Image ${key + 1}`}
+                      className="w-full h-[450px] object-contain cursor-pointer bg-white"
+                    
+                    />
+                  </div>
+                ))}
+              </div>
 
-  <i
-    onClick={handleRight}
-    className="text-2xl top-1/2 right-2 absolute bg-blue-50 p-2 rounded-full cursor-pointer fa-solid fa-angle-right"
-  ></i>
-{image && (
-  <img
-    src={image}
-    alt="Hovered"
-    className="fixed top-[20%] right-[10%] w-[350px] h-[350px] object-cover rounded-md border-2 border-white shadow-lg z-50"
-  />
-)}
+              {/* Navigation Arrows */}
+              {imageCount > 1 && (
+                <>
+                  <button
+                    onClick={handleLeft}
+                    className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
+                  >
+                    <i className="fa-solid fa-chevron-left text-sm"></i>
+                  </button>
 
-</div>
+                  <button
+                    onClick={handleRight}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
+                  >
+                    <i className="fa-solid fa-chevron-right text-sm"></i>
+                  </button>
+                </>
+              )}
 
-
-                         {/* <div className='flex flex-col w-[100%] sm:w-[80%] gap-5'>
-          <div> <img
-
-            className='rounded '
-            src={selectedImage.imageUrl} alt="" /></div>
-          <div className='flex flex-row gap-5 '>
-            {product?.images.map((item, index) => (
-
-
-              <img key={index} src={item.imageUrl}
-                className={`
-                w-[20%]  outline-2  outline-offset-2
-               ${selectedImage === item ? "outline-red-500" : "outline-black"}
-                `}
-                onClick={() => { setSelectedImage(item) }}
-                alt="" />
-            ))}
+              {/* Image Counter */}
+              {imageCount > 1 && (
+                <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-3 py-1 rounded-full text-xs">
+                  {currentIndex + 1} / {imageCount}
+                </div>
+              )}
+            </div>
           </div>
-        </div> */}
-                        <div className='pl-2 flex flex-col gap-2 py-5'>
-                            <div className=' flex flex-col gap-2 py-5'>
-                                <p className='text-3xl font-bold'>Rs {product?.price}</p>
-                                <p className='text-lg font-medium '>{product?.title}</p>
-                                <p className='text-md  '> <i className='fa-solid fa-location-dot'></i>{user?.user?.city} </p>
 
-                            </div>
-                            <div className='flex flex-col gap-3'>
-                                <p className='text-xl font-bold'>Decription</p>
-                                <p className='text-lg font-light '>{product?.description}</p>
-                            </div>
-                        </div>
+          {/* Product Details */}
+          <div className='bg-white rounded-2xl shadow-sm p-6 border border-gray-200'>
+            <div className='flex flex-col gap-5'>
+              <div className='flex flex-col gap-3 border-b border-gray-100 pb-5'>
+                <p className='text-2xl font-bold text-gray-900'>Rs {product?.price?.toLocaleString()}</p>
+                <p className='text-lg font-medium text-gray-800 leading-snug'>{product?.title}</p>
+                <div className='flex items-center gap-2 text-gray-600'>
+                  <i className='fa-solid fa-location-dot text-red-500 text-sm'></i>
+                  <span className='text-sm'>{user?.user?.city}</span>
+                </div>
+              </div>
+              
+              <div className='flex flex-col gap-3'>
+                <p className='text-lg font-semibold text-gray-900'>Description</p>
+                <p className='text-sm text-gray-700 leading-relaxed'>{product?.description}</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-                    </div>
-
-                    <div className=' flex flex-col gap-7 '>
-                        <div className="flex flex-col border border-gray-300 rounded items-center w-[100%] justify-between p-2 ">
-                            <div className="flex items-center w-[100%] justify-between  py-3"
-                            onClick={() => navigate(`/public-profile/${product?.postedBy}`)}
-                            >
-                                <div className="flex items-center gap-5">
-                                    <i className="fa-solid fa-user text-4xl"></i>
-                                    <div>
-                                        <p className="text-sm">Posted by</p>
-                                        <p className="text-md font-bold">{`${user?.user?.firstName} ${user?.user?.lastName}`}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <i
-                                        className="fa-solid fa-angle-right text-lg cursor-pointer"
-                                        
-                                    ></i>
-                                </div>
-                            </div>
-                            <div className='w-full h-[1px] bg-black'></div>
-                            <div className="flex items-center w-[100%] justify-between py-3 ">
-                                <div className=" w-[50%] flex items-center gap-5">
-                                    <i className="fa-solid fa-calendar-days text-xl"></i>
-                                    <div>
-                                        <p className="text-sm">Member Since</p>
-                                        <p className="text-md font-bold">{user?.user?.createdAt}</p>
-                                    </div>
-                                </div>
-
-                                <div className=" w-[50%] flex items-center gap-5">
-                                    <i className="fa-solid fa-rectangle-ad text-xl"></i>
-                                    <div>
-                                        <p className="text-sm">Active Ads</p>
-                                        <p className="text-md font-bold">{user?.products}</p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-<div className='w-full bg-white  md:bg-transparent h-20'>
-<div className='w-full bg-white  md:bg-transparent bottom-0 flex md:flex-col py-5 gap-2 p-0 justify-center md:static fixed'>
-                    <button className='md:w-[100%] w-[45%] text-white bg-blue-950 text-lg font-medium py-1 rounded-lg'
-                    onClick={handleNumber}
-                    >
-                            <i className='fa-solid fa-phone'></i> {number} </button>
-                        <button className='md:w-[100%] w-[45%] text-blue-950 border-2 hover:border-3 border-blue-950 text-lg font-medium py-1 rounded-lg'
-                        onClick={()=> navigate('/chats')}
-                        >
-                            <i className='fa-solid fa-comment'></i> Chat </button>
-</div>
-</div>
-                    </div>
+        {/* Right Section - Seller Info & Actions */}
+        <div className='w-full lg:w-2/5 flex flex-col gap-6'>
+          
+          {/* Seller Info Card */}
+          <div className='bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden'>
+            <div className="p-5">
+              <div 
+                className="flex items-center justify-between py-3 cursor-pointer hover:bg-gray-50 rounded-lg px-2 transition-colors"
+                onClick={() => navigate(`/public-profile/${product?.postedBy}`)}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-md">
+                    <i className="fa-solid fa-user text-white text-lg"></i>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Posted by</p>
+                    <p className="text-base font-semibold text-gray-900">{`${user?.user?.firstName} ${user?.user?.lastName}`}</p>
+                  </div>
+                </div>
+                <div>
+                  <i className="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                </div>
+              </div>
+              
+              <div className='w-full h-px bg-gray-100 my-4'></div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
+                  <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                    <i className="fa-solid fa-calendar-days text-blue-500 text-sm"></i>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Member Since</p>
+                    <p className="text-sm font-medium text-gray-900">{user?.user?.createdAt}</p>
+                  </div>
                 </div>
 
+                <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
+                  <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+                    <i className="fa-solid fa-rectangle-ad text-green-500 text-sm"></i>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Active Ads</p>
+                    <p className="text-sm font-medium text-gray-900">{user?.products}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                {/* <div className='flex sm:flex-row flex-col w-[90%] sm:gap-5 gap-10 py-5  justify-around'>
-        <div className='flex flex-col w-[100%] sm:w-[50%] gap-5'>
-          <div> <img
-
-            className='rounded '
-            src={selectedImage} alt="" /></div>
-          <div className='flex flex-row gap-5 '>
-            {product.images.map((item, index) => (
-
-
-              <img key={index} src={item}
-                className={`
-                w-[20%]  outline-2  outline-offset-2
-               ${selectedImage === item ? "outline-red-500" : "outline-black"}
-                `}
-                onClick={() => { setSelectedImage(item) }}
-                alt="" />
-            ))}
+          {/* Action Buttons */}
+          <div className='bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sticky top-6'>
+            <div className='flex flex-col gap-3'>
+              <button 
+                className='w-full bg-blue-600 hover:bg-blue-700 text-white text-base font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2'
+                onClick={handleNumber}
+              >
+                <i className='fa-solid fa-phone text-sm'></i>
+                <span className='text-sm'>{number}</span>
+              </button>
+              
+              {/* ✅ UPDATED CHAT BUTTON */}
+              <button 
+                className='w-full border border-gray-300 hover:border-blue-500 text-gray-700 hover:text-blue-600 text-base font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 hover:bg-blue-50'
+                onClick={handleStartChat}
+              >
+                <i className='fa-solid fa-comment text-sm'></i>
+                <span className='text-sm'>Start Chat</span>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div className='sm:w-[30%] w-[100%] flex flex-col gap-5'>
-          <p className='text-xl font-medium'>{product.name}</p>
-          <p className=' text-lg font-medium'>{product.price}</p>
-          <p className='text-md font-light '>{product.description}</p>
-          
-
-          <button className='w-[95%] outline-1 rounded hover:bg-blue-950 hover:text-white py-2 cursor-pointer'
-          onClick={()=>{navigate('/chats')}}
-          >Chats</button>
-        </div>
-      </div> */}
-
-            </div>
-        </div>
-    )
+      </div>
+    </div>
+  )
 }

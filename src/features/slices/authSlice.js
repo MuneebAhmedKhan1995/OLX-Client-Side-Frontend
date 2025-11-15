@@ -1,16 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { forgotPassword, login, logout, RegisterUser, reSetPassword, verifyOtp, checkUser } from "../action/authAction";
 
-
-//   const token = localStorage.getItem("token");
-//   const user = JSON.parse(localStorage.getItem("User"));
-//   // console.log(user);
-  
-//  let userAvail=null
-//   if(token){
-// userAvail=true
-//   }
-//   // console.log(userAvail);
   
 export const authSlice = createSlice({
 

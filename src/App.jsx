@@ -39,91 +39,88 @@ function App() {
     <>
 
       <Routes>
-          <Route path='/nav' element={<Nav />} />
+        <Route path='/nav' element={<Nav />} />
         <Route path='/' element={<UserLayout />}>
-        
+
           <Route path='login' element={<Login />} />
           <Route index element={<Home />} />
           <Route path='forgotpassword' element={<ForgotPassword />} />
           <Route path='Otp/:email' element={<OtpVerification />} />
           <Route path='register' element={<Register />} />
           <Route path='resetpassword/:email/:otp' element={<ResetPassword />} />
-<Route path="productlisting/:id?" element={<ProductListing />} />
+          <Route path="productlisting/:id?" element={<ProductListing />} />
 
           <Route path='myads/' element={
             <ProtectedRoute>
 
-            <MyAds />
-            </ProtectedRoute> 
-            } />
+              <MyAds />
+            </ProtectedRoute>
+          } />
 
           <Route path='myfavourite/' element={
             <ProtectedRoute>
 
-            <MyFavourite />
-            </ProtectedRoute> 
-            } />
+              <MyFavourite />
+            </ProtectedRoute>
+          } />
 
           <Route path='manage-profile/' element={
             <ProtectedRoute>
 
-            <ManageProfile />
-            </ProtectedRoute> 
-            } />
+              <ManageProfile />
+            </ProtectedRoute>
+          } />
           <Route path='detailpage/:id' element={<DetailPage />} />
 
 
-            <Route path='sellproduct' element={
-                        <ProtectedRoute requiredRole={["user"]}>
+          <Route path='sellproduct' element={
+            <ProtectedRoute requiredRole={["user"]}>
 
-                <SellProduct />
-              </ProtectedRoute>
-              } />
-
-            <Route path='public-profile/:id' element={
-                       
-                <Profile />
-
-              } />
-          
-
-            {/* <Route path='profile' element={
-                        <ProtectedRoute requiredRole={["user"]}>  
-
-                <Profile />
-              </ProtectedRoute>
-              } /> */}
-          
-
-
-
-        <Route path='chats' element={
-          <ProtectedRoute requiredRole={["user"]}>
-          <Chats />
-</ProtectedRoute>
+              <SellProduct />
+            </ProtectedRoute>
           } />
-          </Route>
 
-<Route path='/loader' element={<Loader/>} >
+          <Route path='public-profile/:id' element={
+
+            <Profile />
+
+          } />
 
 
-</Route>
-  
-  
+          <Route path='profile' element={
+            <ProtectedRoute requiredRole={["user"]}>
 
-<Route
-  path="/admin"
-  element={
-    <ProtectedRoute requiredRole="admin">
-      <AdminLayout />
-    </ProtectedRoute>
-  }
->
-  <Route index element={<Dashboard />} />
-  <Route path="products" element={<ManageProducts />} />
-  <Route path="categories" element={<Category />} />
-  <Route path="users" element={<User />} />
-</Route>
+              <Profile />
+            </ProtectedRoute>
+          } />
+
+
+
+
+          <Route path='chats' element={
+            <ProtectedRoute 
+            requiredRole={["user"]}
+            >
+              <Chats />
+            </ProtectedRoute>
+          } />
+        </Route>
+
+        <Route path='/loader' element={<Loader />} >
+        </Route>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="products" element={<ManageProducts />} />
+          <Route path="categories" element={<Category />} />
+          <Route path="users" element={<User />} />
+        </Route>
       </Routes>
     </>
   )
